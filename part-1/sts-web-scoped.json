@@ -20,12 +20,12 @@
           "Effect": "Allow",
           "Action": ["sts:AssumeRoleWithWebIdentity"],
           "Principal": {
-            "Federated": "urn:sgws:identity::62141241896755967277:oidc-provider/192.168.122.110:8443/realms/sgws"
+            "Federated": "urn:sgws:identity::12345678901234567890:oidc-provider/kc.example.com:8443/realms/sgws"
           },
           "Condition": {
             "StringEquals": {
-              "192.168.122.110:8443/realms/sgws:aud": "sg-sts-client",
-              "192.168.122.110:8443/realms/sgws:sub": "e3038e4a-fb04-4fd4-8ae3-c217bd73f2d7"
+              "kc.example.com:8443/realms/sgws:aud": "sg-sts-client",
+              "kc.example.com:8443/realms/sgws:sub": "e3038e4a-fb04-4fd4-8ae3-c217bd73f2d7"
             }
           }
         }

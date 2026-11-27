@@ -16,6 +16,7 @@ the S3 operations that follow. Full field reference: StorageGRID *Audit message 
 | `STIS` | token **issuer** (the JWT `iss` claim) |
 | `STSB` | token **subject** (the JWT `sub` claim) |
 | `STAU` | token **audience** (the JWT `aud` claim) |
+| `STPI` | ID of the tenant's OIDC provider that matched the issuer |
 | `SAIP` / `TLIP` | client IP / endpoint (local) IP |
 | `HTRH` | request headers, including the User-Agent |
 
@@ -26,7 +27,7 @@ the S3 operations that follow. Full field reference: StorageGRID *Audit message 
 | `ATYP` | S3 operation (`SPUT` = PUT, `SGET` = GET/list, `SDEL` = DELETE, …) |
 | `ASRU` | assumed role (group URN) |
 | `ASRS` | assumed-role **session** URN (`…assumed-role/<role>/<session>`) |
-| `STIS` / `STSB` / `STAU` | issuer / subject / audience — carried from the token onto the data op |
+| `STIS` / `STSB` / `STAU` / `STPI` | issuer / subject / audience / provider ID, carried from the token onto the data op |
 | `S3AK` | the **temporary** access key used (from the assume-role response) |
 | `SACC` / `S3AI` | account name / account ID |
 | `S3BK` / `S3KY` | bucket / object key |

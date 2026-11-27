@@ -21,7 +21,7 @@ are verified on that grid.
 
 The JSON and scripts use the lab's concrete values so they match the blog. Swap in your own:
 
-- **Account ID** — the 20-digit tenant account ID (lab: `62141241896755967277`).
+- **Account ID** — the 20-digit tenant account ID (example: `12345678901234567890`).
 - **Issuer / Keycloak host** — `https://<keycloak-host>:8443/realms/sgws` and the matching
   `oidc-provider` URN in the trust policies.
 - **Admin Node / S3 endpoint** — `<admin-node>` (Tenant Management API) and `<s3-endpoint>:10443`
@@ -39,7 +39,7 @@ bash setup-keycloak.sh
 
 # 2. Trust that issuer on the tenant
 ADMIN_NODE=https://admin.example  ACCOUNT_ID=6214...  TENANT_PASSWORD=...  \
-ISSUER=https://kc.example:8443/realms/sgws  INSECURE_TLS=false \
+ISSUER=https://kc.example:8443/realms/sgws  CA_CERT_FILE=./keycloak-ca.pem \
   bash register-oidc-provider.sh
 
 # 3. Create the role(s)
@@ -47,7 +47,7 @@ ADMIN_NODE=... ACCOUNT_ID=... TENANT_PASSWORD=...  bash create-role.sh sts-web-r
 ADMIN_NODE=... ACCOUNT_ID=... TENANT_PASSWORD=...  bash create-role.sh sts-web-scoped.json
 
 # 4. Get a token, then exchange it for temporary S3 credentials and use them
-CLIENT_SECRET=...  JWT=$(bash get-token.sh | tail -1)
+CLIENT_SECRET=...  PASSWORD=...  JWT=$(bash get-token.sh | tail -1)
 ROLE_ARN=arn:aws:iam::6214...:role/sts-web-role  S3_STS_ENDPOINT=https://s3.example:10443 \
 AWS_CA_BUNDLE=./grid-ca.pem  bash assume-and-use.sh "$JWT"
 ```
@@ -55,13 +55,20 @@ AWS_CA_BUNDLE=./grid-ca.pem  bash assume-and-use.sh "$JWT"
 ## Verifying the trust Condition (allow vs deny)
 
 `sts-web-scoped.json` pins the token `sub`. A token for that subject is allowed; a valid token from the
-same realm with a different subject is rejected with `AccessDenied` — the same error you get from the
-most common real mistake, a token whose `aud` doesn't name your client (missing/incorrect audience
-mapper). That is the behavior demonstrated in the blog's "Tightening the Trust Policy" section.
+same realm with a different subject is rejected with `AccessDenied`. A token whose `aud` matches no
+registered client ID (missing audience mapper) fails earlier, with `InvalidIdentityToken`. The blog's
+"Tightening the Trust Policy" section demonstrates the first case.
 
 ## TLS note
 
-StorageGRID requires `https://` on the issuer and JWKS URL. For the S3/STS client, point `AWS_CA_BUNDLE`
-(CLI) or `verify=` (boto3) at the grid's CA so TLS verifies; `--no-verify-ssl` is for throwaway labs
-only. `insecureTLS: true` on the OIDC provider registration only skips trust-checking Keycloak's
-certificate (self-signed labs); it never relaxes the `https://` requirement.
+StorageGRID requires `https://` on the issuer and JWKS URL. Register the CA that signed Keycloak's
+certificate with `CA_CERT_FILE` (sent as `caCertPEM`). `INSECURE_TLS=true` skips certificate
+verification on the JWKS fetch and belongs in a lab; it never relaxes the `https://` requirement. For the
+S3/STS client, point `AWS_CA_BUNDLE` (CLI) or `verify=` (boto3) at the grid's CA; `--no-verify-ssl` is for
+throwaway labs only.
+
+## Notes
+
+- A tenant can register one OIDC provider. Keycloak and a Kubernetes issuer need separate tenants.
+- The lab values in the JSON files (account ID, host, `sub`, bucket) are examples. Replace them before use.
+- `setup-keycloak.sh` generates the client secret and test-user password and prints both.

@@ -8,7 +8,7 @@ ISSUER=${ISSUER:-https://<keycloak-host>:8443/realms/sgws}
 CLIENT_ID=${CLIENT_ID:-sg-sts-client}
 CLIENT_SECRET=${CLIENT_SECRET:?set CLIENT_SECRET}
 USERNAME=${USERNAME:-sgwebuser}
-PASSWORD=${PASSWORD:-SGwebuser123!}
+PASSWORD=${PASSWORD:?set PASSWORD (the test user password printed by setup-keycloak.sh)}
 
 JWT=$(curl -sk -X POST "${ISSUER}/protocol/openid-connect/token" \
   -d grant_type=password -d client_id="$CLIENT_ID" -d client_secret="$CLIENT_SECRET" \
