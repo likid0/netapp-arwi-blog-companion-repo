@@ -1,0 +1,27 @@
+{
+  "_comment": "POST body for Tenant Management API: POST /api/v4/org/groups. Creates the demo role 'sts-web-role' as a StorageGRID group carrying an s3 permission policy (what it can do) and an s3Trust policy (who may assume it). Replace the account ID (62141...) and the OIDC provider URN with your own. s3:* is intentionally broad for the walkthrough; sts-web-scoped.json shows a least-privilege version.",
+  "displayName": "sts-web-role",
+  "uniqueName": "group/sts-web-role",
+  "policies": {
+    "s3": {
+      "Id": "sts-web-role-s3",
+      "Version": "2012-10-17",
+      "Statement": [
+        { "Sid": "all", "Effect": "Allow", "Action": "s3:*", "Resource": "arn:aws:s3:::*" }
+      ]
+    },
+    "s3Trust": {
+      "Id": "sts-web-role-trust",
+      "Version": "2015-09-08",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": ["sts:AssumeRoleWithWebIdentity"],
+          "Principal": {
+            "Federated": "urn:sgws:identity::62141241896755967277:oidc-provider/192.168.122.110:8443/realms/sgws"
+          }
+        }
+      ]
+    }
+  }
+}

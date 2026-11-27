@@ -1,0 +1,35 @@
+{
+  "_comment": "Least-privilege, least-assumable variant. s3 allows only ListBucket + Get/Put/Delete on one bucket (ec21-test). s3Trust pins BOTH the audience (aud = sg-sts-client) and a single subject (sub = the sgwebuser OIDC subject) via a Condition. Condition keys are named <issuer-without-scheme>:<claim>; StorageGRID evaluates sub, aud, oaud and amr. Verified on StorageGRID 12.2: a matching token is allowed, a valid token with a different sub gets AccessDenied.",
+  "displayName": "sts-web-scoped",
+  "uniqueName": "group/sts-web-scoped",
+  "policies": {
+    "s3": {
+      "Id": "sts-web-scoped-s3",
+      "Version": "2012-10-17",
+      "Statement": [
+        { "Sid": "list", "Effect": "Allow", "Action": ["s3:ListBucket"], "Resource": "arn:aws:s3:::ec21-test" },
+        { "Sid": "objs", "Effect": "Allow",
+          "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], "Resource": "arn:aws:s3:::ec21-test/*" }
+      ]
+    },
+    "s3Trust": {
+      "Id": "sts-web-scoped-trust",
+      "Version": "2015-09-08",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": ["sts:AssumeRoleWithWebIdentity"],
+          "Principal": {
+            "Federated": "urn:sgws:identity::62141241896755967277:oidc-provider/192.168.122.110:8443/realms/sgws"
+          },
+          "Condition": {
+            "StringEquals": {
+              "192.168.122.110:8443/realms/sgws:aud": "sg-sts-client",
+              "192.168.122.110:8443/realms/sgws:sub": "e3038e4a-fb04-4fd4-8ae3-c217bd73f2d7"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
